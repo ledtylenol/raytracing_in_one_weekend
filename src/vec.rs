@@ -8,6 +8,15 @@ pub struct Vec3 {
     pub y: f64,
     pub z: f64,
 }
+impl Default for Vec3 {
+    fn default() -> Self {
+        Self {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        }
+    }
+}
 impl Vec3 {
     pub fn new_vec(vector: &Vec3) -> Vec3 {
         Vec3 {
