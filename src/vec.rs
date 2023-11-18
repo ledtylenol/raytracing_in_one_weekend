@@ -1,16 +1,39 @@
-use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
-struct Vec3 {
-    x: f64,
-    y: f64,
-    z: f64,
-}
+use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
+pub type Color = Vec3;
+pub type Point3 = Vec3;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Vec3 {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+}
 impl Vec3 {
-    fn length_squared(&self) -> f64 {
+    pub fn new_vec(vector: &Vec3) -> Vec3 {
+        Vec3 {
+            x: vector.x,
+            y: vector.y,
+            z: vector.z,
+        }
+    }
+    pub fn new_xyz(x: f64, y: f64, z: f64) -> Vec3 {
+        Vec3 { x, y, z }
+    }
+    pub fn length_squared(&self) -> f64 {
         self.x * self.x + self.y * self.y + self.z * self.z
     }
-    fn length(&self) -> f64 {
+    pub fn length(&self) -> f64 {
         self.length_squared().sqrt()
+    }
+    pub fn normalized(&self) -> Vec3 {
+        Vec3 {
+            x: self.x / self.length(),
+            y: self.y / self.length(),
+            z: self.z / self.length(),
+        }
+    }
+    pub fn splat(val: f64) -> Vec3 {
+        Vec3::new_xyz(val, val, val)
     }
 }
 impl Neg for Vec3 {
@@ -59,6 +82,18 @@ where
     }
 }
 
+impl<T> DivAssign<T> for Vec3
+where
+    T: Into<f64>,
+{
+    fn div_assign(&mut self, rhs: T) {
+        let rhs = rhs.into();
+        self.x /= rhs;
+        self.y /= rhs;
+        self.z /= rhs;
+    }
+}
+
 impl<T> Add<T> for Vec3
 where
     T: Into<f64>,
@@ -82,6 +117,28 @@ impl Add<Vec3> for f64 {
             x: self + rhs.x,
             y: self + rhs.y,
             z: self + rhs.z,
+        }
+    }
+}
+impl Sub for Vec3 {
+    type Output = Vec3;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        Vec3 {
+            x: self.x - rhs.x,
+            y: self.y - rhs.y,
+            z: self.z - rhs.z,
+        }
+    }
+}
+impl Add for Vec3 {
+    type Output = Vec3;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Vec3 {
+            x: self.x + rhs.x,
+            y: self.y + rhs.y,
+            z: self.z + rhs.z,
         }
     }
 }
@@ -123,11 +180,49 @@ impl Mul for Vec3 {
         }
     }
 }
+impl<T> Sub<T> for Vec3
+where
+    T: Into<f64>,
+{
+    type Output = Vec3;
 
-fn cross(u: Vec3, v: Vec3) -> Vec3 {
+    fn sub(self, rhs: T) -> Self::Output {
+        let rhs = rhs.into();
+        Vec3 {
+            x: self.x - rhs,
+            y: self.y - rhs,
+            z: self.z - rhs,
+        }
+    }
+}
+
+impl<T> Div<T> for Vec3
+where
+    T: Into<f64>,
+{
+    type Output = Vec3;
+
+    fn div(self, rhs: T) -> Self::Output {
+        let rhs = rhs.into();
+        Vec3 {
+            x: self.x / rhs,
+            y: self.y / rhs,
+            z: self.z / rhs,
+        }
+    }
+}
+pub fn cross(u: &Vec3, v: &Vec3) -> Vec3 {
     Vec3 {
         x: u.y * v.z - u.z * v.y,
         y: u.z * v.x - u.x * v.z,
         z: u.x * v.y - u.y * v.x,
     }
+}
+
+pub fn dot(u: &Vec3, v: &Vec3) -> f64 {
+    u.x * v.x + u.y * v.y + u.z * v.z
+}
+
+pub fn unit_vector(v: &Vec3) -> Vec3 {
+    *v / v.length()
 }
