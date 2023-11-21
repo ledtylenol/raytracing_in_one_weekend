@@ -1,3 +1,4 @@
+use std::ops::Range;
 use std::rc::Rc;
 
 use crate::ray::*;
@@ -33,9 +34,10 @@ impl Default for HitRecord {
 }
 
 pub trait Hittable {
-    fn hit(&self, ray: &Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool;
+    fn hit(&self, ray: &Ray, ray_t: &Range<f64>, rec: &mut HitRecord) -> bool;
 }
 
+#[derive(Default, Clone)]
 pub struct HittableList {
     objects: Vec<Rc<dyn Hittable>>,
 }
@@ -55,13 +57,13 @@ impl HittableList {
 }
 
 impl Hittable for HittableList {
-    fn hit(&self, ray: &Ray, ray_tmin: f64, ray_tmax: f64, mut rec: &mut HitRecord) -> bool {
+    fn hit(&self, ray: &Ray, ray_t: &Range<f64>, rec: &mut HitRecord) -> bool {
         let mut temp_rec = HitRecord::default();
         let mut hit_anything = false;
-        let mut closest_so_far = ray_tmax;
+        let mut closest_so_far = ray_t.end;
 
         for object in self.objects.iter() {
-            if object.hit(ray, ray_tmin, closest_so_far, &mut temp_rec) {
+            if object.hit(ray, &(ray_t.start..closest_so_far), &mut temp_rec) {
                 hit_anything = true;
                 closest_so_far = temp_rec.t;
                 *rec = temp_rec;

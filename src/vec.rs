@@ -1,3 +1,6 @@
+use crate::gen_random;
+use crate::vec_random;
+use rand::Rng;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 pub type Color = Vec3;
@@ -43,6 +46,24 @@ impl Vec3 {
     }
     pub fn splat(val: f64) -> Vec3 {
         Vec3::new_xyz(val, val, val)
+    }
+    pub fn random_in_unit_sphere() -> Vec3 {
+        loop {
+            let p = vec_random!(-1.0..1.0);
+            if p.length_squared() < 1.0 {
+                break p;
+            }
+        }
+    }
+    pub fn random_unit_vector() -> Vec3 {
+        unit_vector(&Vec3::random_in_unit_sphere())
+    }
+    pub fn random_on_hemisphere(normal: &Vec3) -> Vec3 {
+        let on_unit_sphere = Vec3::random_unit_vector();
+        if dot(&on_unit_sphere, normal) > 0.0 {
+            return on_unit_sphere;
+        }
+        -on_unit_sphere
     }
 }
 impl Neg for Vec3 {
@@ -234,4 +255,17 @@ pub fn dot(u: &Vec3, v: &Vec3) -> f64 {
 
 pub fn unit_vector(v: &Vec3) -> Vec3 {
     *v / v.length()
+}
+#[macro_export]
+macro_rules! vec_random {
+    () => {
+        Vec3::new_xyz(gen_random!(), gen_random!(), gen_random!())
+    };
+    ($range:expr) => {
+        Vec3::new_xyz(
+            gen_random!($range).into(),
+            gen_random!($range).into(),
+            gen_random!($range).into(),
+        )
+    };
 }

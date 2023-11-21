@@ -1,5 +1,8 @@
+use std::ops::Range;
+
 use crate::hittable::*;
 use crate::ray::Ray;
+use crate::rtweekent::Surrounds;
 use crate::vec::*;
 pub struct Sphere {
     pub center: Point3,
@@ -7,7 +10,7 @@ pub struct Sphere {
 }
 
 impl Hittable for Sphere {
-    fn hit(&self, r: &Ray, ray_tmin: f64, ray_tmax: f64, rec: &mut HitRecord) -> bool {
+    fn hit(&self, r: &Ray, ray_t: &Range<f64>, rec: &mut HitRecord) -> bool {
         let oc = r.origin - self.center;
         let a = r.direction.length_squared();
         let half_b = dot(&oc, &r.direction);
@@ -18,9 +21,10 @@ impl Hittable for Sphere {
         }
         let sqrtd = discriminant.sqrt();
         let mut root = (-half_b - sqrtd) / a;
-        if root <= ray_tmin || ray_tmax <= root {
+        let ray_t = ray_t.start..=ray_t.end;
+        if !ray_t.contains(&root) {
             root = (-half_b + sqrtd) / a;
-            if root <= ray_tmin || ray_tmax <= root {
+            if !ray_t.contains(&root) {
                 return false;
             }
         }
@@ -31,5 +35,11 @@ impl Hittable for Sphere {
         rec.set_face_normal(r, &outward_normal);
 
         true
+    }
+}
+
+impl Sphere {
+    pub fn new(center: Point3, radius: f64) -> Sphere {
+        Sphere { center, radius }
     }
 }
