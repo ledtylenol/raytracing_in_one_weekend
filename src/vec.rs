@@ -65,6 +65,21 @@ impl Vec3 {
         }
         -on_unit_sphere
     }
+    pub fn near_zero(&self) -> bool {
+        let s = 1e-8;
+        self.x.abs() < s && self.y.abs() < s && self.z.abs() < s
+    }
+
+    pub fn reflect(v: &Vec3, n: &Vec3) -> Vec3 {
+        *v - 2.0 * dot(v, n) * *n
+    }
+
+    pub fn refract(uv: &Vec3, n: &Vec3, etai_over_etat: f64) -> Vec3 {
+        let cos_theta = 1.0f64.min(dot(&-*uv, n));
+        let r_out_perp = etai_over_etat * (*uv + cos_theta * *n);
+        let r_out_parallel = -((1.0 - r_out_perp.length_squared()).abs().sqrt()) * *n;
+        r_out_perp + r_out_parallel
+    }
 }
 impl Neg for Vec3 {
     type Output = Vec3;
@@ -109,6 +124,12 @@ where
         self.x += rhs;
         self.y += rhs;
         self.z += rhs;
+    }
+}
+
+impl AddAssign for Vec3 {
+    fn add_assign(&mut self, rhs: Vec3) {
+        *self = *self + rhs;
     }
 }
 
@@ -241,7 +262,7 @@ where
         }
     }
 }
-pub fn cross(u: &Vec3, v: &Vec3) -> Vec3 {
+pub fn _cross(u: &Vec3, v: &Vec3) -> Vec3 {
     Vec3 {
         x: u.y * v.z - u.z * v.y,
         y: u.z * v.x - u.x * v.z,
@@ -261,11 +282,11 @@ macro_rules! vec_random {
     () => {
         Vec3::new_xyz(gen_random!(), gen_random!(), gen_random!())
     };
-    ($range:expr) => {
+    ($range:expr) => {{
         Vec3::new_xyz(
-            gen_random!($range).into(),
-            gen_random!($range).into(),
-            gen_random!($range).into(),
+            gen_random!($range),
+            gen_random!($range),
+            gen_random!($range),
         )
-    };
+    }};
 }

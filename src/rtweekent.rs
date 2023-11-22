@@ -5,13 +5,15 @@ pub use crate::camera::*;
 pub use crate::color::*;
 pub use crate::constants::*;
 pub use crate::hittable::*;
+pub use crate::material::*;
+pub use crate::material::*;
 pub use crate::ray::*;
 pub use crate::sphere::*;
 pub use crate::vec::*;
 pub use rand::thread_rng;
 pub use rand::Rng;
 
-pub fn deg_to_rad(degrees: f64) -> f64 {
+pub fn _deg_to_rad(degrees: f64) -> f64 {
     degrees * PI / 180.0
 }
 

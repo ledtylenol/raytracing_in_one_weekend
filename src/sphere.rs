@@ -1,12 +1,15 @@
 use std::ops::Range;
+use std::rc::Rc;
 
 use crate::hittable::*;
+use crate::material::MaterialTrait;
 use crate::ray::Ray;
-use crate::rtweekent::Surrounds;
+
 use crate::vec::*;
 pub struct Sphere {
     pub center: Point3,
     pub radius: f64,
+    pub material: Rc<dyn MaterialTrait>,
 }
 
 impl Hittable for Sphere {
@@ -31,6 +34,7 @@ impl Hittable for Sphere {
 
         rec.t = root;
         rec.p = r.at(rec.t);
+        rec.mat = Rc::clone(&self.material);
         let outward_normal = (rec.p - self.center) / self.radius;
         rec.set_face_normal(r, &outward_normal);
 
@@ -39,7 +43,11 @@ impl Hittable for Sphere {
 }
 
 impl Sphere {
-    pub fn new(center: Point3, radius: f64) -> Sphere {
-        Sphere { center, radius }
+    pub fn new(center: Point3, radius: f64, material: Rc<dyn MaterialTrait>) -> Sphere {
+        Sphere {
+            center,
+            radius,
+            material,
+        }
     }
 }
