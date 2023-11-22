@@ -77,7 +77,7 @@ impl Dielectric {
 }
 
 impl Lambertian {
-    pub fn from_vec(albedo: Vec3) -> Lambertian {
+    pub fn _from_vec(albedo: Vec3) -> Lambertian {
         Lambertian { albedo }
     }
     pub fn from_rgb(x: f64, y: f64, z: f64) -> Lambertian {
@@ -88,7 +88,7 @@ impl Lambertian {
 }
 
 impl Metal {
-    pub fn from_vec(albedo: Vec3, fuzz: f64) -> Metal {
+    pub fn _from_vec(albedo: Vec3, fuzz: f64) -> Metal {
         Metal { albedo, fuzz }
     }
     pub fn from_rgbf(x: f64, y: f64, z: f64, fuzz: f64) -> Metal {

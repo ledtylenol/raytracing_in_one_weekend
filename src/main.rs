@@ -9,7 +9,6 @@ mod sphere;
 mod vec;
 use std::rc::Rc;
 
-use image::{DynamicImage, GenericImageView, Rgba};
 use rtweekent::*;
 
 fn ppm_to_png(ppm_path: &str, png_path: &str) -> Result<(), image::ImageError> {
