@@ -49,11 +49,6 @@ pub struct HittableList {
 }
 
 impl HittableList {
-    pub fn _new(object: Rc<dyn Hittable>) -> Self {
-        HittableList {
-            objects: vec![object],
-        }
-    }
     pub fn add(&mut self, object: Rc<dyn Hittable>) {
         self.objects.push(object);
     }
