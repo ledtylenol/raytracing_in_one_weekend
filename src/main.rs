@@ -25,6 +25,7 @@ fn ppm_to_png(ppm_path: &str, png_path: &str) -> Result<(), image::ImageError> {
 fn main() -> Result<(), image::ImageError> {
     let mut world = HittableList::default();
 
+    //make a big, ground sphere
     let ground_material: Rc<dyn MaterialTrait> = Rc::new(Lambertian::from_rgb(0.5, 0.5, 0.5));
     world.add(Rc::new(Sphere::new(
         Point3::new_xyz(0.0, -1000.0, 0.0),
@@ -32,6 +33,8 @@ fn main() -> Result<(), image::ImageError> {
         ground_material,
     )));
 
+    //make a bunch of small, random spheres that can either be
+    //lambertian, metallic or dielectric
     for a in -11..11 {
         for b in -11..11 {
             let choose_mat = gen_random!();
@@ -58,6 +61,7 @@ fn main() -> Result<(), image::ImageError> {
             }
         }
     }
+    //make 3 more spheres that are always the same in the same spot
 
     let material1 = Rc::new(Dielectric::new(1.5));
     world.add(Rc::new(Sphere::new(
@@ -79,6 +83,7 @@ fn main() -> Result<(), image::ImageError> {
     )));
     let mut camera = Camera::default();
 
+    //setup camera variables and render
     camera.aspect_ratio = 16.0 / 9.0;
     camera.image_width = 1200;
     camera.samples_per_pixel = 500;
@@ -92,6 +97,7 @@ fn main() -> Result<(), image::ImageError> {
     camera.defocus_angle = 0.6;
     camera.focus_dist = 10.0;
     camera.render(&world);
+    //set path to convert from ppm to png after the image renders
     let path1 = "image.ppm";
     let path2 = "image.png";
 
